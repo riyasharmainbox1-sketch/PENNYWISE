@@ -1,0 +1,663 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>PennyWise — Student Budget Manager</title>
+<meta name="claude:search" content="PennyWise is a student budget manager. Split a monthly allowance into spending envelopes, log expenses, track progress and preview next month’s rollover. Looks like a calm mint and teal fintech dashboard; similar to envelope-budgeting apps.">
+<meta name="color-scheme" content="only light">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:only light;--bg:#E3F3F3;--card:#FCFEFE;--aqua:#D3ECEA;--aqua2:#9fd3cd;--teal:#12827B;--teal2:#0d6963;--on:#fff;--ink:#223642;--ink2:#44686a;--ok:#269C75;--warn:#D99A43;--bad:#C95F5F;--line:#c9e3e0;--sh:0 1px 2px rgba(34,54,66,.05),0 14px 30px -18px rgba(18,130,123,.35);--e:cubic-bezier(.2,.7,.2,1);box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px);scroll-behavior:smooth}*{box-sizing:border-box}
+body{margin:0;color:var(--ink);font:15px/1.55 Inter,system-ui,sans-serif;background:radial-gradient(1000px 520px at 92% -8%,#c9e9e6 0,transparent 60%),radial-gradient(700px 400px at -5% 110%,#d9f0ee 0,transparent 60%),var(--bg);background-attachment:fixed;-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-family:Georgia,'Times New Roman',serif;font-weight:500;margin:0;letter-spacing:-.012em}h1{font-size:40px;line-height:1.1}h2{font-size:20px;margin-bottom:4px}em{color:var(--teal);font-style:italic}
+.app{display:grid;grid-template-columns:260px minmax(0,1fr);min-height:100vh}
+#nav{background:var(--card);border-right:1px solid var(--line);padding:26px 16px 20px;position:sticky;top:0;height:100vh;display:flex;flex-direction:column;gap:4px}
+.brand{padding:0 8px}.tag{font-size:12px;color:var(--ink2);padding:6px 8px 26px;line-height:1.4}
+#nav a{display:flex;gap:12px;align-items:center;padding:12px 14px;border-radius:14px;color:var(--ink2);text-decoration:none;font-weight:600;font-size:14.5px;transition:background .2s var(--e),color .2s,transform .2s var(--e)}
+#nav a:hover{background:var(--aqua);color:var(--ink);transform:translateX(2px)}#nav a.on{background:var(--teal);color:var(--on);box-shadow:0 8px 18px -10px var(--teal)}
+svg.ic{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.foot{margin-top:auto;font-size:12px;color:var(--ink2);padding:14px;background:var(--bg);border-radius:14px;line-height:1.5;word-break:break-word}
+.wrap{padding:28px 44px 72px;max-width:1180px;width:100%;min-width:0}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:30px}.top label{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--ink2);margin:0 0 3px}
+.chip{display:flex;gap:10px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:99px;padding:5px 6px 5px 5px;font-weight:600;box-shadow:var(--sh)}.chip .btn{margin:0 0 0 4px}
+.av{width:32px;height:32px;border-radius:50%;background:var(--teal);color:var(--on);display:grid;place-items:center;font-size:13px}
+.ph{margin-bottom:26px}.eb{font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--teal2);margin-bottom:8px;display:flex;align-items:center;gap:8px}.eb::before{content:'';width:22px;height:2px;background:var(--teal);border-radius:2px}.ph p{margin:10px 0 0;color:var(--ink2);font-size:16px;max-width:640px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:24px;box-shadow:var(--sh);transition:box-shadow .25s var(--e),transform .25s var(--e);min-width:0}
+.g{display:grid;gap:18px;margin-bottom:18px}.g>*{min-width:0}.g4{grid-template-columns:repeat(4,minmax(0,1fr))}.g2{grid-template-columns:repeat(2,minmax(0,1fr))}.g3{grid-template-columns:1.8fr minmax(0,1fr)}
+.sub{margin:0 0 18px;font-size:13.5px;color:var(--ink2)}
+.st{position:relative;overflow:hidden}.st:hover{transform:translateY(-3px);box-shadow:0 20px 34px -18px rgba(18,130,123,.5)}
+.sic{width:40px;height:40px;border-radius:12px;background:var(--aqua);color:var(--teal2);display:grid;place-items:center;margin-bottom:16px}
+.lbl{font-size:12px;color:var(--ink2);text-transform:uppercase;letter-spacing:.07em;font-weight:600}.big{font:500 32px/1.15 Georgia,serif;margin-top:6px;letter-spacing:-.02em}.mut{color:var(--ink2);font-size:13.5px}
+.hero{background:var(--teal);color:#fff;border-radius:24px;padding:30px 34px;margin-bottom:18px;display:flex;justify-content:space-between;align-items:flex-end;gap:20px;flex-wrap:wrap;position:relative;overflow:hidden;box-shadow:0 24px 40px -24px var(--teal)}
+.hero::after{content:'';position:absolute;right:-70px;top:-90px;width:300px;height:300px;border-radius:50%;background:rgba(255,255,255,.09)}.hero::before{content:'';position:absolute;right:110px;bottom:-110px;width:200px;height:200px;border-radius:50%;background:rgba(255,255,255,.06)}
+.hero>*{position:relative;z-index:1}.hl{font-size:12px;letter-spacing:.12em;text-transform:uppercase;font-weight:700;color:#fff}.hb{font:500 58px/1.05 Georgia,serif;margin:8px 0 10px;letter-spacing:-.03em}.hb small{font:500 18px Inter,sans-serif;color:#fff;margin-left:8px;letter-spacing:0}.hero p{margin:0;color:#fff;max-width:560px;font-size:14.5px}.hero b{color:#fff}
+.hr{display:flex;gap:8px;flex-wrap:wrap}.pill{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.25);padding:6px 13px;border-radius:99px;font-size:12px;font-weight:600}
+.ess{background:linear-gradient(160deg,var(--aqua),#e8f6f5)}
+label{display:block;font-weight:600;font-size:13px;margin:14px 0 6px}
+input,select{width:100%;height:46px;padding:0 14px;border:1.5px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font:inherit;transition:border-color .2s,box-shadow .2s}
+input[type=checkbox]{width:18px;height:18px;vertical-align:-3px;margin-right:6px;accent-color:var(--teal)}input[hidden]{display:none}
+input:hover,select:hover{border-color:var(--aqua2)}input:focus,select:focus{border-color:var(--teal);box-shadow:0 0 0 4px rgba(18,130,123,.15);outline:0}
+:focus-visible{outline:3px solid rgba(18,130,123,.55);outline-offset:2px}
+.btn{background:var(--teal);color:var(--on);border:0;border-radius:12px;padding:0 22px;height:44px;line-height:44px;font:600 14.5px Inter,sans-serif;cursor:pointer;margin-top:18px;text-decoration:none;display:inline-block;transition:background .2s,transform .15s var(--e),box-shadow .2s;box-shadow:0 8px 16px -8px var(--teal)}
+.btn:hover:not(:disabled){background:var(--teal2);transform:translateY(-1px)}.btn:active:not(:disabled){transform:translateY(0)}.btn:disabled{opacity:.45;cursor:not-allowed;box-shadow:none}
+.btn.sec{background:var(--aqua);color:var(--ink);box-shadow:none}.btn.sec:hover:not(:disabled){background:var(--aqua2)}.btn.sm{height:34px;line-height:34px;padding:0 14px;margin:0;font-size:13px;border-radius:10px;box-shadow:none}.btn.bad{background:var(--bad);color:#fff}
+.err{color:#b04545;font-size:13.5px;min-height:20px;margin-top:10px;font-weight:600}
+.pb{height:10px;background:var(--aqua);border-radius:9px;overflow:hidden;margin:8px 0}.pb i{display:block;height:100%;background:var(--teal);border-radius:9px;animation:gr .9s var(--e) both}.pb i.warn{background:var(--warn)}.pb i.bad{background:var(--bad)}
+.row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 10px;margin:0 -10px;border-bottom:1px solid var(--line);flex-wrap:wrap;border-radius:12px;transition:background .15s}.row:hover{background:rgba(211,236,234,.45)}.row:last-child{border-bottom:0}
+.bdg{font-size:11px;background:var(--aqua);color:var(--teal2);padding:3px 9px;border-radius:99px;font-weight:700;letter-spacing:.03em}
+.ins{padding:13px 16px;border-radius:14px;background:var(--aqua);margin-bottom:10px;border-left:4px solid var(--teal);font-size:14.5px}.ins.warn{border-color:var(--warn);background:#faf0de}.ins.bad{border-color:var(--bad);background:#f9e6e6}
+.dn{display:flex;gap:22px;align-items:center;flex-wrap:wrap}.dn svg{width:180px;flex:none}.dt{font:600 12px Inter;fill:var(--ink)}
+.lg{list-style:none;margin:0;padding:0;flex:1;min-width:190px;font-size:14px}.lg li{display:flex;gap:10px;align-items:center;padding:5px 0}.lg b{width:11px;height:11px;border-radius:4px;flex:none}.lg span{margin-left:auto;color:var(--ink2);font-weight:500}
+.bcw{overflow-x:auto}.bc{min-width:460px;width:100%}.bc text{fill:var(--ink2);font-size:10px}
+.demo{font-size:12px;background:var(--aqua);color:var(--teal2);padding:3px 11px;border-radius:99px;font-weight:600;white-space:nowrap}
+.tbl input{height:40px}.qa{display:flex;gap:12px;flex-wrap:wrap}.qa .btn{margin:0}
+#toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:13px 22px;border-radius:14px;font-weight:600;display:none;z-index:50;max-width:90vw;box-shadow:0 18px 36px -12px rgba(34,54,66,.5);animation:up .3s var(--e)}
+.logo{width:38px;height:38px;flex:none}.bw{display:flex;align-items:center;gap:11px;font:500 26px Georgia,serif;color:var(--ink);letter-spacing:-.01em}.mbrand{display:none}
+@keyframes up{from{opacity:0;transform:translateY(12px)}}@keyframes gr{from{width:0}}@keyframes sp{to{transform:rotate(360deg)}}
+#main>*{animation:up .55s var(--e) both}#main>*:nth-child(2){animation-delay:.05s}#main>*:nth-child(3){animation-delay:.1s}#main>*:nth-child(4){animation-delay:.15s}#main>*:nth-child(n+5){animation-delay:.2s}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+.auth #nav,.auth .top{display:none}.auth .app{grid-template-columns:1fr}.auth .wrap{max-width:none;padding:0}.auth #main>*{animation:none}
+.au{display:grid;grid-template-columns:1.05fr 1fr;min-height:100vh}
+.au-l{background:var(--teal);color:#fff;padding:52px 60px;display:flex;flex-direction:column;justify-content:space-between;position:relative;overflow:hidden}
+.au-l::after{content:'';position:absolute;right:-120px;bottom:-120px;width:420px;height:420px;border-radius:50%;background:rgba(255,255,255,.08)}.au-l::before{content:'';position:absolute;right:70px;bottom:160px;width:160px;height:160px;border-radius:50%;background:rgba(255,255,255,.07)}
+.au-l .bw{color:#fff}.au-l h1{font-size:50px;line-height:1.08;color:#fff;margin:64px 0 18px}.au-l h1 em{color:#c4f0eb}.au-l p{color:#fff;font-size:17.5px;max-width:440px;margin:0}
+.ft{list-style:none;padding:0;margin:34px 0 0;display:grid;gap:18px;position:relative;z-index:1;color:#fff;font-size:14px}.ft li{display:flex;gap:14px;align-items:flex-start}.ft b{display:block;color:#fff;font-size:15.5px}.ft i{width:40px;height:40px;border-radius:12px;background:rgba(255,255,255,.16);display:grid;place-items:center;flex:none;color:#fff}
+.au-r{display:grid;place-items:center;padding:32px 24px}.au-c{width:100%;max-width:420px}
+.seg{display:grid;grid-template-columns:1fr 1fr;background:var(--aqua);border-radius:14px;padding:4px;margin:22px 0 6px}.seg button{border:0;background:transparent;height:40px;border-radius:11px;font:600 14px Inter,sans-serif;color:var(--ink2);cursor:pointer;transition:background .2s,color .2s}.seg button.on{background:var(--card);color:var(--ink);box-shadow:0 2px 6px rgba(34,54,66,.14)}
+.pw{position:relative}.pw button{position:absolute;right:8px;top:50%;transform:translateY(-50%);border:0;background:none;color:var(--teal2);font:700 12px Inter,sans-serif;cursor:pointer;padding:8px}
+.okb{background:var(--aqua);border-left:4px solid var(--ok);padding:12px 14px;border-radius:12px;margin-bottom:20px;font-size:14px;font-weight:500}
+.errb{background:#f9e6e6;border-left:4px solid var(--bad);padding:12px 14px;border-radius:12px;margin-bottom:18px;font-size:14px;font-weight:500;color:#7f2a2a}
+.mig{background:linear-gradient(160deg,var(--aqua),#eef9f8);border:1px solid var(--aqua2);border-radius:18px;padding:18px 20px;margin-bottom:18px;display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap}
+.au-lnk{background:none;border:0;color:var(--teal2);font:600 13px Inter,sans-serif;cursor:pointer;padding:4px 0;margin-top:8px;text-decoration:underline}
+.ld-box{display:flex;align-items:center;justify-content:center;gap:14px;padding:48px 24px;color:var(--ink2);font-weight:600}
+.spin{width:24px;height:24px;border:3px solid var(--aqua);border-top-color:var(--teal);border-radius:50%;animation:sp .8s linear infinite;flex:none}
+.or{display:flex;align-items:center;gap:10px;color:var(--ink2);font-size:12px;margin:16px 0}.or::before,.or::after{content:'';flex:1;height:1px;background:var(--line)}
+@media(max-width:1100px){.g4{grid-template-columns:repeat(2,minmax(0,1fr))}.wrap{padding:24px 28px 72px}}
+@media(max-width:900px){.g3,.g2{grid-template-columns:minmax(0,1fr)}.wrap{padding:18px 16px 110px}.app{grid-template-columns:minmax(0,1fr)}.mbrand{display:block;width:100%}h1{font-size:30px}.hb{font-size:44px}.hero{padding:24px}
+#nav{position:fixed;bottom:0;left:0;right:0;top:auto;height:auto;flex-direction:row;justify-content:space-around;padding:8px 6px calc(8px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--line);border-right:0;z-index:20;gap:2px;border-radius:20px 20px 0 0;box-shadow:0 -10px 30px -14px rgba(34,54,66,.25)}
+#nav a{flex-direction:column;gap:3px;font-size:10.5px;padding:8px 2px;flex:1;text-align:center;align-items:center;border-radius:12px}#nav a:hover{transform:none}#nav a.on{box-shadow:none}.brand,.tag,.foot{display:none}
+.au{grid-template-columns:1fr}.au-l{padding:26px 22px 32px}.au-l h1{font-size:32px;margin:24px 0 10px}.au-l p{font-size:15px}.ft{display:none}.au-r{padding:26px 18px 44px}}
+@media(max-width:520px){.g4{grid-template-columns:minmax(0,1fr)}.eg{grid-template-columns:minmax(0,1fr)}.demo{white-space:normal;display:inline-block}}
+.mn{display:flex;gap:6px;align-items:center}.mn .btn{height:46px;line-height:44px;width:42px;padding:0;font-size:20px;border-radius:12px}
+.fl{display:grid;grid-template-columns:2fr 1fr 1fr 1fr 1fr;gap:10px;margin-bottom:10px}
+.hc{border-left:6px solid var(--ok)}.hc.warn{border-left-color:var(--warn)}.hc.bad{border-left-color:var(--bad)}.hc.ok .big{color:#1c7a59}.hc.warn .big{color:#8a5a12}.hc.bad .big{color:#a03a3a}.why{margin:0;padding-left:18px;font-size:14px;color:var(--ink2)}.why li{margin:5px 0}
+@media(max-width:1100px){.fl{grid-template-columns:1fr 1fr}}@media(max-width:520px){.fl{grid-template-columns:1fr}}
+</style></head><body>
+<div class="app"><nav id="nav" aria-label="Main"></nav><div class="wrap"><div class="top" id="top"></div><main id="main"></main></div></div><div id="toast" role="status"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.min.js" crossorigin="anonymous"></script>
+<script src="js/config.js"></script>
+<script src="js/supabaseClient.js"></script>
+<script src="js/authService.js"></script>
+<script src="js/budgetService.js"></script>
+<script src="js/envelopeService.js"></script>
+<script src="js/expenseService.js"></script>
+<script src="js/rolloverService.js"></script>
+<script src="js/migrationService.js"></script>
+<script src="js/store.js"></script>
+<script>
+const $=s=>document.querySelector(s),val=i=>document.getElementById(i).value,uid=()=>Math.random().toString(36).slice(2,9);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const P=r=>{const n=parseFloat(r);return Number.isFinite(n)?Math.round(n*100):NaN},R=p=>'₹'+(p/100).toLocaleString('en-IN',{maximumFractionDigits:2});
+const MN=m=>new Date(m+'-01T00:00').toLocaleString('en-IN',{month:'long',year:'numeric'});
+const addM=(m,n)=>{let[y,o]=m.split('-').map(Number);o+=n;y+=Math.floor((o-1)/12);o=((o-1)%12+12)%12+1;return y+'-'+String(o).padStart(2,'0')};
+const sum=(a,f)=>a.reduce((t,x)=>t+f(x),0);
+
+/* ---- data-service layer (backed by Supabase PostgreSQL; isolated Demo Mode for preview) ---- */
+const Store=window.PW.Store;
+const mk=(a,es,xs)=>{const b={allowance:a*100,rolloverIn:0,protect:0,envs:es.map(([c,l,s],i)=>({id:'e'+i,cat:c,limit:l*100,ess:s})),exp:[]};xs.forEach(([i,m,d,t])=>b.exp.push({id:uid(),env:'e'+i,amt:m*100,date:d,desc:t}));return b};
+const E=[['Food',2000,1],['Transport',1000,1],['Stationery',500,1],['Personal',1000,0],['Essentials',2000,1],['Savings',1000,0]];
+const seed=()=>({month:'2026-12',prev:{},budgets:{
+'2026-11':mk(8000,E,[[0,1900,'2026-11-28','Mess & canteen meals'],[1,900,'2026-11-20','Bus pass & auto'],[2,450,'2026-11-12','Notebooks, printouts'],[3,950,'2026-11-15','Haircut & recharge'],[4,2000,'2026-11-03','Hostel essentials'],[5,1000,'2026-11-05','Savings deposit']]),
+'2026-12':mk(8000,E,[[0,300,'2026-12-05','Weekly groceries'],[0,120,'2026-12-02','Canteen lunch'],[1,250,'2026-12-03','Bus pass top-up'],[2,300,'2026-12-04','Textbook photocopies'],[2,120,'2026-12-06','Pens & files'],[3,150,'2026-12-06','Haircut'],[3,200,'2026-12-07','Mobile recharge'],[4,1200,'2026-12-01','Hostel supplies'],[5,500,'2026-12-08','Savings deposit']])}});
+
+let USER=null,S=null,PAGE=(location.hash||'#dash').slice(1),UI={booting:true};
+const isDemo=()=>Store.mode==='demo';
+const B=()=>S&&S.budgets?S.budgets[S.month]:null;
+const save=()=>{if(isDemo())Store.saveDemo(S)};
+const errMsg=(e,fb)=>window.PW.supabaseClient.normalizeError(e,fb);
+
+const calc=b=>{const sp={};b.exp.forEach(x=>sp[x.env]=(sp[x.env]||0)+x.amt);
+const rows=b.envs.map(e=>{const s=sp[e.id]||0;return{...e,spent:s,rem:e.limit-s,pct:e.limit?Math.round(s/e.limit*100):0}});
+const alloc=sum(rows,r=>r.limit),spent=sum(b.exp,x=>x.amt),es=rows.filter(r=>r.ess);
+return{rows,alloc,prot:b.protect||0,unalloc:b.allowance-alloc-(b.protect||0),spent,rem:b.allowance-spent,ess:sum(es,r=>r.rem),essAlloc:sum(es,r=>r.limit),essSpent:sum(es,r=>r.spent)}};
+
+/* ---- rule-based insights (plain JavaScript rules, not AI) ---- */
+const ins=c=>{const o=[],t=c.rows.filter(r=>r.spent>0).sort((a,b)=>b.spent-a.spent)[0];
+if(t)o.push(['',`${t.cat} is your highest spending category at ${R(t.spent)}.`]);
+c.rows.forEach(r=>{if(r.limit&&r.pct>=100)o.push(['bad',`Your ${r.cat} envelope is fully used.`]);else if(r.pct>=80)o.push(['warn',`Your ${r.cat} envelope is approaching its limit (${r.pct}% used).`])});
+o.push(['',`Your essential reserve has ${R(c.ess)} remaining.`]);if(c.unalloc>0)o.push(['',`You still have ${R(c.unalloc)} unallocated.`]);
+const pm=addM(S.month,-1),pb=S.budgets[pm],al=B().allowance||1;o.push(['',`You have spent ${Math.round(c.spent/al*100)}% of your allowance; ${R(c.rem)} remains this month.`]);
+if(pb){const pc=calc(pb),d=c.spent-pc.spent,so=S.month===new Date().toISOString().slice(0,7)?' so far':'';o.push([d>0?'warn':'',`Spending${so} is ${R(Math.abs(d))} ${d>0?'higher':'lower'} than ${MN(pm)} (${R(pc.spent)}).`]);
+c.rows.map(r=>({r,pv:(pc.rows.find(x=>x.cat===r.cat)||{spent:0}).spent})).filter(x=>x.pv>0&&x.r.spent>x.pv).sort((a,b)=>(b.r.spent-b.pv)-(a.r.spent-a.pv)).slice(0,2).forEach(x=>o.push(['warn',`${x.r.cat} spending is up ${R(x.r.spent-x.pv)} compared with ${MN(pm)}.`]))}
+return o};
+
+/* ---- budget health: transparent rules, no arbitrary score ---- */
+function health(b,c){const n=new Date(),cur=n.toISOString().slice(0,7),[y,m]=S.month.split('-').map(Number),dim=new Date(y,m,0).getDate(),el=S.month<cur?1:S.month>cur?0:n.getDate()/dim,sp=b.allowance?c.spent/b.allowance:0,gap=Math.round((sp-el)*100),w=[];let l=0;const up=(v,s)=>{l=Math.max(l,v);w.push(s)};
+if(c.spent>b.allowance-c.prot)up(2,'Spending has reached your protected emergency money.');
+c.rows.forEach(r=>{if(r.limit&&r.spent>r.limit)up(2,`${r.cat} is over its limit.`);else if(r.pct>=100)up(1,`${r.cat} envelope is fully used.`);else if(r.pct>=80)up(1,`${r.cat} is at ${r.pct}% of its limit.`)});
+const ps=`You have spent ${Math.round(sp*100)}% of your allowance but only ${Math.round(el*100)}% of the month has passed.`;if(gap>=20)up(2,ps);else if(gap>=5)up(1,ps);
+if(c.essAlloc&&c.ess/c.essAlloc<.15)up(1,`Essential reserve is low: ${R(c.ess)} left.`);
+if(!w.length)w.push(`Spending (${Math.round(sp*100)}%) is in line with the month so far (${Math.round(el*100)}%).`);
+if(!c.prot)w.push('No emergency fund set aside yet (Monthly Plan).');
+return{lvl:l,txt:['Healthy','Needs Attention','Overspending'][l],why:w}}
+const healthH=(b,c)=>{const h=health(b,c),k=['ok','warn','bad'][h.lvl];return`<div class="card hc ${k}"><div class="lbl">Budget health</div><div class="big">${h.txt}</div><p class="sub" style="margin:6px 0 10px">Rules: month pace, envelope limits, essential reserve, protected funds.</p><ul class="why">${h.why.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`};
+const trendRows=()=>Object.keys(S.budgets).sort().map(m=>{const x=S.budgets[m];return{cat:new Date(m+'-01T00:00').toLocaleString('en-IN',{month:'short',year:'2-digit'}),limit:x.allowance,spent:calc(x).spent}});
+const insH=c=>ins(c).map(([k,m])=>`<div class="ins ${k}">${esc(m)}</div>`).join('');
+
+/* ---- ui helpers ---- */
+const IC={wallet:'M3 7h16a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM3 7l2-3h12M16 13h2',spent:'M12 3v18M17 8H9.5a2.5 2.5 0 0 0 0 5h5a2.5 2.5 0 0 1 0 5H6',shield:'M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z',pct:'M19 5L5 19M7 7h.01M17 17h.01',check:'M5 12l5 5L20 7',dash:'M3 11l9-8 9 8v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z',plan:'M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01',log:'M12 5v14M5 12h14',prog:'M4 20V10M10 20V4M16 20v-8M22 20H2',next:'M5 12h14M13 6l6 6-6 6'};
+const ic=k=>`<svg class="ic" viewBox="0 0 24 24"><path d="${IC[k]}"/></svg>`;
+const PG=[['dash','Dashboard'],['plan','Monthly Plan'],['log','Log Spending'],['prog','Budget Progress'],['next','Next Month']];
+const cls=p=>p>=100?'bad':p>=80?'warn':'';const bar=(p,c=cls(p))=>`<div class="pb"><i class="${c}" style="width:${Math.min(p,100)}%"></i></div>`;
+const SI=l=>/emergency|protect/i.test(l)?'shield':/available/i.test(l)?'wallet':/utiliz/i.test(l)?'pct':/allow/i.test(l)&&!/alloc/i.test(l)?'wallet':/spent|expenses/i.test(l)?'spent':/essential/i.test(l)&&!/alloc/i.test(l)?'shield':/percent/i.test(l)?'pct':/alloc/i.test(l)?'plan':'check';
+const stat=(l,v,s='')=>`<div class="card st"><div class="sic">${ic(SI(l))}</div><div class="lbl">${l}</div><div class="big">${v}</div><div class="mut">${s||'&nbsp;'}</div></div>`;
+const ph=(e,h,s)=>`<header class="ph"><div class="eb">${e}</div><h1>${h}</h1><p>${s}</p></header>`;
+const COL=['#12827B','#4fb0a8','#8fd0c9','#223642','#587E7E','#D99A43','#a9c7c4','#6a9fb5'];
+function donut(rows){const t=sum(rows,r=>r.spent);if(!t)return'<p class="mut">No spending recorded yet.</p>';let off=0;const C=2*Math.PI*40;
+const seg=rows.map((r,i)=>{if(!r.spent)return'';const l=r.spent/t*C,s=`<circle r="40" cx="60" cy="60" fill="none" stroke="${COL[i%8]}" stroke-width="18" stroke-dasharray="${l} ${C-l}" stroke-dashoffset="${-off}" transform="rotate(-90 60 60)"/>`;off+=l;return s}).join('');
+return`<div class="dn"><svg viewBox="0 0 120 120" role="img" aria-label="Spending by category">${seg}<text x="60" y="63" text-anchor="middle" class="dt">${R(t)}</text></svg><ul class="lg">${rows.filter(r=>r.spent).map(r=>`<li><b style="background:${COL[rows.indexOf(r)%8]}"></b>${esc(r.cat)}<span>${R(r.spent)} · ${Math.round(r.spent/t*100)}%</span></li>`).join('')}</ul></div>`}
+function bars(rows){if(!rows.length)return'<p class="mut">Add envelopes to see the chart.</p>';const m=Math.max(1,...rows.flatMap(r=>[r.limit,r.spent])),w=520/rows.length;
+return`<div class="bcw"><svg viewBox="0 0 520 180" class="bc" role="img" aria-label="Planned versus actual spending by category">`+rows.map((r,i)=>{const x=i*w+w/2,a=r.limit/m*140,b=r.spent/m*140;return`<rect x="${x-17}" y="${150-a}" width="16" height="${a}" rx="3" fill="var(--aqua2)"/><rect x="${x+1}" y="${150-b}" width="16" height="${b}" rx="3" fill="var(--teal)"/><text x="${x}" y="168" text-anchor="middle">${esc(r.cat.slice(0,9))}</text>`}).join('')+`</svg></div><p class="mut">Light = planned limit · Teal = actual spent</p>`}
+const empty=()=>`<div class="card"><h2>No budget for ${MN(S.month)} yet</h2><p class="mut">Create a monthly plan to start tracking.</p><a class="btn" href="#plan">Create Monthly Plan</a></div>`;
+function toast(m){const t=$('#toast');t.textContent=m;t.style.display='block';clearTimeout(UI.t);UI.t=setTimeout(()=>t.style.display='none',3200)}
+const go=p=>location.hash=p;
+function setMonth(v){if(!v||!S)return;S.month=v;UI={};if(isDemo())save();else Store.setMonthPref(v);render()}
+
+/* ---- legacy localStorage migration banner ---- */
+function migBannerH(){
+  if(isDemo()||!USER||UI.hideMig)return'';
+  if(UI.migDone){
+    const d=UI.migDone;
+    return`<div class="mig" role="status"><div><b>Migration complete</b><div class="mut">${d.importedMonths.length?`Imported ${d.importedMonths.map(MN).join(', ')}.`:'No new months needed.'}${d.skippedMonths.length?` Skipped existing: ${d.skippedMonths.map(MN).join(', ')}.`:''}</div></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn sm sec" onclick="removeLegacyCopy()">Remove legacy browser copy</button><button class="btn sm sec" onclick="UI.hideMig=true;render()">Dismiss</button></div></div>`;
+  }
+  const det=window.PW.migrationService.detectLegacyData(USER.email);
+  if(!det)return'';
+  return`<div class="mig"><div><b>Legacy browser data detected</b><div class="mut">Found ${det.months.length} month${det.months.length>1?'s':''} (${det.envelopeCount} envelopes, ${det.expenseCount} expenses) saved locally for ${esc(det.email)}. Import into your secure cloud account?</div>${UI.migErr?`<div class="err" style="margin-top:6px">${esc(UI.migErr)}</div>`:''}</div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn sm" ${UI.busy?'disabled':''} onclick="runMigration()">${UI.busy?'Importing…':'Import to cloud'}</button><button class="btn sm sec" ${UI.busy?'disabled':''} onclick="UI.hideMig=true;render()">Not now</button></div></div>`;
+}
+
+async function runMigration(){
+  if(UI.busy||isDemo()||!USER)return;
+  UI.busy=true;UI.migErr='';render();
+  try{
+    const res=await window.PW.migrationService.migrateLegacyForUser(USER.email,S?S.budgets:{});
+    await refreshFromSupabase();
+    UI.migDone=res;
+    toast(res.importedMonths.length?`Imported ${res.importedMonths.length} month(s) cleanly`:'All legacy months already exist in your account');
+  }catch(e){
+    UI.migErr=errMsg(e,'Migration failed. Legacy data was not changed.');
+  }finally{
+    UI.busy=false;render();
+  }
+}
+
+function removeLegacyCopy(){
+  if(!USER)return;
+  window.PW.migrationService.clearLegacyData(USER.email);
+  UI.migDone=null;UI.hideMig=true;
+  toast('Legacy browser copy removed');
+  render();
+}
+
+/* ---- pages ---- */
+function sts(c){const n=new Date(),cur=n.toISOString().slice(0,7),[y,m]=S.month.split('-').map(Number),dim=new Date(y,m,0).getDate(),left=S.month<cur?0:S.month>cur?dim:dim-n.getDate()+1,pool=c.rem-c.ess-c.prot;return{left,pool,per:left?Math.floor(pool/left/100)*100:0}}
+const stsH=c=>{const s=sts(c);return`<section class="hero"><div><div class="hl">Shield-first · Safe to spend</div><div class="hb">${s.left?R(s.per)+'<small>per day</small>':'Month ended'}</div><p>${R(c.rem)} remaining − ${R(c.ess)} locked in your Essential Shield${c.prot?` − ${R(c.prot)} emergency fund`:''} = <b>${R(s.pool)}</b> flexible${s.left?`, spread over ${s.left} day${s.left>1?'s':''} left`:''}.</p></div><div class="hr"><span class="pill">Essentials protected first</span><span class="pill">Rule-based · not AI</span></div></section>`};
+function dash(){const b=B();if(!b)return migBannerH()+empty();const c=calc(b),rc=[...b.exp].sort((a,b)=>b.date.localeCompare(a.date)).slice(0,5),nm=id=>(b.envs.find(e=>e.id===id)||{}).cat||'';
+const badge=isDemo()?' <span class="demo">Demo data · saved in this browser only</span>':'';
+return`${migBannerH()}${ph('Dashboard',`Welcome back, <em>${esc(NM().split(' ')[0])}</em>`,`${MN(S.month)} at a glance.${badge}`)}
+${stsH(c)}<div class="g g4">${stat('Monthly Allowance',R(b.allowance),b.rolloverIn?`includes ${R(b.rolloverIn)} rollover`:'')}${stat('Total Spent',R(c.spent),Math.round(c.spent/b.allowance*100)+'% of allowance')}${stat('Remaining Allowance',R(c.rem))}${stat('Essential Reserve',R(c.ess),'part of remaining allowance')}</div>
+<div class="g g4">${stat('Emergency fund (protected)',R(c.prot),c.prot?'set aside, never counted as spendable':'Not set yet. Add one in Monthly Plan')}${stat('Available funds',R(c.rem-c.prot),'remaining minus protected')}${stat('Budget utilization',Math.round(c.spent/b.allowance*100)+'%','of allowance spent')}${stat('Unallocated',R(c.unalloc),'not in any envelope')}</div>
+<div class="g g2">${healthH(b,c)}<div class="card"><h2>Monthly spending trend</h2><p class="sub">Allowance (light) versus spending (teal) for each month.</p>${bars(trendRows())}</div></div>
+<div class="g g3"><div class="card"><h2>Spending overview</h2><p class="sub">Where your money has gone this month, by category.</p>${donut(c.rows)}</div><div class="card ess"><h2>Essential Money Shield</h2><p class="sub">Money locked away for must-have categories.</p><div class="mut">Allocated ${R(c.essAlloc)} · Spent ${R(c.essSpent)}</div>${bar(c.essAlloc?c.essSpent/c.essAlloc*100:0,'')}<div class="big">${R(c.ess)}</div><div class="mut">protected for ${c.rows.filter(r=>r.ess).map(r=>esc(r.cat)).join(', ')||'no envelopes yet'}</div></div></div>
+<div class="g g2"><div class="card"><h2>Smart Spending Insights</h2><p class="sub">Rule-based observations from your own figures — not AI.</p>${insH(c)}</div>
+<div class="card"><h2>Recent transactions</h2><p class="sub">Your latest recorded expenses.</p>${rc.length?rc.map(x=>`<div class="row"><div><b>${esc(x.desc)}</b><div class="mut">${esc(nm(x.env))} · ${x.date}</div></div><b>${R(x.amt)}</b></div>`).join(''):'<p class="mut">No transactions yet.</p>'}</div></div>
+<div class="card"><h2>Quick actions</h2><p class="sub">Jump straight to what you need.</p><div class="qa"><a class="btn" href="#plan">Create Monthly Plan</a><a class="btn sec" href="#log">Add Expense</a><a class="btn sec" href="#prog">View Budget Progress</a></div></div>`}
+
+function plan(){const b=B();if(!b)return`${migBannerH()}${ph('Step 1 · Plan','Monthly <em>Plan</em>',`Set your allowance for ${MN(S.month)}, then divide it into envelopes.`)}<div class="card"><h2>Create budget for ${MN(S.month)}</h2><label for="na">Monthly allowance (₹)</label><input id="na" type="number" min="1" placeholder="8000"><div class="err" id="nae"></div><button class="btn" id="nbb" ${UI.busy?'disabled':''} onclick="mkB()">${UI.busy?'Creating…':'Create budget'}</button></div>`;
+const c=calc(b),ed=UI.edit?c.rows.find(r=>r.id===UI.edit):null,cats=['Food','Transport','Stationery','Accommodation','Essentials','Shopping','Entertainment','Personal','Savings'],cu=ed&&!cats.includes(ed.cat);
+return`${ph('Step 1 · Plan','Monthly <em>Plan</em>',`Set your allowance for ${MN(S.month)}, then divide it into envelopes.`)}<div class="g g4">${stat('Total allowance',R(b.allowance))}${stat('Total allocated',R(c.alloc),Math.round(c.alloc/b.allowance*100)+'% of allowance')}${stat('Unallocated',R(c.unalloc))}${stat('Essential allocation',R(c.essAlloc))}</div>
+<div class="card" style="margin-bottom:16px"><h2>Allowance</h2><p class="sub">The total money you receive this month.</p><label for="pa">Monthly allowance (₹)</label><input id="pa" type="number" min="1" value="${b.allowance/100}" oninput="vAllow()"><div class="err" id="pae"></div><button class="btn" id="psv" ${UI.busy?'disabled':''} onclick="saveAllow()">Save allowance</button></div>
+<div class="card" style="margin-bottom:16px"><h2>Emergency fund</h2><p class="sub">Money set aside from your allowance and never counted as spendable. It stays separate from your envelopes.</p><label for="ef">Protected amount (₹)</label><input id="ef" type="number" min="0" value="${(b.protect||0)/100}" oninput="vProt()"><div class="err" id="efe"></div><button class="btn" id="efb" ${UI.busy?'disabled':''} onclick="saveProt()">Save emergency fund</button></div>
+<div class="g g2"><div class="card"><h2>Envelopes</h2><p class="sub">Spending categories. Their limits can never add up to more than your allowance.</p>${c.rows.length?c.rows.map(r=>`<div class="row"><div><b>${esc(r.cat)}</b> ${r.ess?'<span class="bdg">Essential</span>':''}<div class="mut">Limit ${R(r.limit)} · spent ${R(r.spent)}</div></div><div>${UI.del===r.id?`<button class="btn sm bad" ${UI.busy?'disabled':''} onclick="delEnv('${r.id}')">Confirm delete</button> <button class="btn sm sec" ${UI.busy?'disabled':''} onclick="UI.del=0;render()">Cancel</button>`:`<button class="btn sm sec" onclick="UI.edit='${r.id}';render()">Edit</button> <button class="btn sm sec" onclick="UI.del='${r.id}';render()">Delete</button>`}</div></div>`).join(''):'<p class="mut">No envelopes yet. Add your first one.</p>'}</div>
+<div class="card"><h2>${ed?'Edit':'Add'} envelope</h2><p class="sub">Give a category a limit and mark must-haves as essential.</p><label for="ec">Category</label><select id="ec" onchange="vEnv()">${[...cats,'Custom'].map(k=>`<option ${ed&&(ed.cat===k||(cu&&k==='Custom'))?'selected':''}>${k}</option>`).join('')}</select><input id="ecc" placeholder="Custom category name" aria-label="Custom category" ${cu?'':'hidden'} value="${cu?esc(ed.cat):''}" oninput="vEnv()">
+<label for="ea">Allocated amount (₹)</label><input id="ea" type="number" min="1" value="${ed?ed.limit/100:''}" oninput="vEnv()"><label><input type="checkbox" id="ee" ${ed&&ed.ess?'checked':''}> Mark as essential</label><div class="err" id="eer"></div><button class="btn" id="esv" ${UI.busy?'disabled':''} onclick="saveEnv()">${ed?'Save changes':'Add envelope'}</button>${ed?' <button class="btn sec" onclick="UI.edit=null;render()">Cancel</button>':''}</div></div>`}
+
+async function mkB(){
+  if(UI.busy)return;
+  const a=P(val('na'));
+  if(!(a>0)){$('#nae').textContent='Enter an allowance greater than ₹0.';return}
+  if(isDemo()){S.budgets[S.month]={allowance:a,rolloverIn:0,protect:0,envs:[],exp:[]};save();toast('Budget created');return render()}
+  UI.busy=true;if($('#nbb'))$('#nbb').disabled=true;$('#nae').textContent='';
+  try{
+    const created=await window.PW.budgetService.createBudget({userId:USER.id,month:S.month,allowancePaise:a});
+    S.budgets[S.month]=created;toast('Budget created');render();
+  }catch(e){
+    if($('#nae'))$('#nae').textContent=errMsg(e,'Could not create budget.');
+  }finally{UI.busy=false;if($('#nbb'))$('#nbb').disabled=false}
+}
+
+function vAllow(){const b=B(),c=calc(b),a=P(val('pa'));let e='';if(!(a>0))e='Allowance must be greater than ₹0.';else if(a<c.alloc+c.prot)e=`Allowance is below the ${R(c.alloc+c.prot)} already allocated or protected (over by ${R(c.alloc+c.prot-a)}). Reduce envelopes or the emergency fund first.`;$('#pae').textContent=e;$('#psv').disabled=!!e||!!UI.busy;return e?null:a}
+function vProt(){const b=B(),c=calc(b),v=val('ef')===''?0:P(val('ef'));let e='';if(!(v>=0))e='Enter 0 or more.';else if(c.alloc+v>b.allowance)e=`Emergency fund plus envelopes would exceed your allowance by ${R(c.alloc+v-b.allowance)}.`;$('#efe').textContent=e;$('#efb').disabled=!!e||!!UI.busy;return e?null:v}
+
+async function saveProt(){
+  if(UI.busy)return;
+  const v=vProt();if(v===null)return;
+  if(isDemo()){B().protect=v;save();toast(v?`${R(v)} protected`:'Emergency fund cleared');return render()}
+  UI.busy=true;$('#efb').disabled=true;
+  try{
+    const up=await window.PW.budgetService.updateProtect({budgetId:B().id,protectPaise:v});
+    B().protect=up.protect;toast(v?`${R(v)} protected`:'Emergency fund cleared');render();
+  }catch(e){
+    if($('#efe'))$('#efe').textContent=errMsg(e,'Could not update emergency fund.');
+  }finally{UI.busy=false;if($('#efb'))vProt()}
+}
+
+async function saveAllow(){
+  if(UI.busy)return;
+  const a=vAllow();if(!a)return;
+  if(isDemo()){B().allowance=a;save();toast('Allowance saved');return render()}
+  UI.busy=true;$('#psv').disabled=true;
+  try{
+    const up=await window.PW.budgetService.updateAllowance({budgetId:B().id,allowancePaise:a});
+    B().allowance=up.allowance;toast('Allowance saved');render();
+  }catch(e){
+    if($('#pae'))$('#pae').textContent=errMsg(e,'Could not update allowance.');
+  }finally{UI.busy=false;if($('#psv'))vAllow()}
+}
+
+function vEnv(){const b=B(),c=calc(b),id=UI.edit,old=id?b.envs.find(e=>e.id===id):null,s=val('ec');$('#ecc').hidden=s!=='Custom';const cat=(s==='Custom'?val('ecc'):s).trim(),l=P(val('ea'));let e='';
+if(!cat)e='Enter a category name.';else if(!(l>0))e=val('ea')===''?' ':'Amount must be greater than ₹0.';else if(b.envs.some(x=>x.id!==id&&x.cat.toLowerCase()===cat.toLowerCase()))e=`${cat} already has an envelope.`;
+else{const t=c.alloc-(old?old.limit:0)+l;const lm=b.allowance-c.prot;if(t>lm)e=`Over-allocated by ${R(t-lm)}. ${c.prot?`Allowance ${R(b.allowance)} minus ${R(c.prot)} emergency fund leaves ${R(lm)}`:`Allowance is ${R(b.allowance)}`}; this would total ${R(t)}.`;else if(old){const sp=c.rows.find(r=>r.id===id).spent;if(l<sp)e=`${cat} already has ${R(sp)} spent; the limit can’t go below that.`}}
+$('#eer').textContent=e;$('#esv').disabled=!!e||!!UI.busy;return e?null:{cat,l,ess:$('#ee').checked}}
+
+async function saveEnv(){
+  if(UI.busy)return;
+  const v=vEnv();if(!v)return;const b=B();
+  if(isDemo()){
+    if(UI.edit){const o=b.envs.find(e=>e.id===UI.edit);Object.assign(o,{cat:v.cat,limit:v.l,ess:v.ess})}
+    else b.envs.push({id:uid(),cat:v.cat,limit:v.l,ess:v.ess});
+    UI.edit=null;save();toast('Envelope saved');return render();
+  }
+  UI.busy=true;$('#esv').disabled=true;
+  try{
+    if(UI.edit){
+      const up=await window.PW.envelopeService.updateEnvelope({id:UI.edit,category:v.cat,limitPaise:v.l,isEssential:v.ess});
+      const o=b.envs.find(e=>e.id===UI.edit);if(o)Object.assign(o,up);
+      UI.edit=null;
+    }else{
+      const cr=await window.PW.envelopeService.createEnvelope({budgetId:b.id,category:v.cat,limitPaise:v.l,isEssential:v.ess});
+      b.envs.push(cr);
+    }
+    toast('Envelope saved');render();
+  }catch(e){
+    if($('#eer'))$('#eer').textContent=errMsg(e,'Could not save envelope.');
+  }finally{UI.busy=false;if($('#esv'))vEnv()}
+}
+
+async function delEnv(id){
+  if(UI.busy)return;
+  const b=B();
+  if(b.exp.some(x=>x.env===id)){UI.del=0;toast('This envelope has expenses and can’t be deleted.');return render()}
+  if(isDemo()){b.envs=b.envs.filter(e=>e.id!==id);UI.del=0;save();toast('Envelope deleted');return render()}
+  UI.busy=true;render();
+  try{
+    await window.PW.envelopeService.deleteEnvelope({id});
+    b.envs=b.envs.filter(e=>e.id!==id);UI.del=0;toast('Envelope deleted');
+  }catch(e){
+    UI.del=0;toast(errMsg(e,'Could not delete envelope.'));
+  }finally{UI.busy=false;render()}
+}
+
+const FS=()=>UI.f=UI.f||{q:'',cat:'all',from:'',to:'',sort:'dnew'};
+const adj=r=>{const e=UI.xe&&B().exp.find(x=>x.id===UI.xe);return r.rem+(e&&e.env===r.id?e.amt:0)};
+function txl(){const b=B(),f=FS(),q=f.q.trim().toLowerCase(),nm=id=>(b.envs.find(e=>e.id===id)||{}).cat||'';
+const a=b.exp.filter(x=>(f.cat==='all'||x.env===f.cat)&&(!f.from||x.date>=f.from)&&(!f.to||x.date<=f.to)&&(!q||(x.desc+' '+nm(x.env)+' '+x.amt/100).toLowerCase().includes(q)));
+a.sort({dnew:(x,y)=>y.date.localeCompare(x.date),dold:(x,y)=>x.date.localeCompare(y.date),ahi:(x,y)=>y.amt-x.amt,alo:(x,y)=>x.amt-y.amt}[f.sort]);
+if(!b.exp.length)return'<p class="mut">No expenses recorded for this month yet. Add your first one above.</p>';if(!a.length)return'<p class="mut">No transactions match these filters.</p>';
+return`<div class="mut" style="margin:6px 0">${a.length} transaction${a.length>1?'s':''} · ${R(sum(a,x=>x.amt))}</div>`+a.map(x=>`<div class="row"><div><b>${esc(x.desc)}</b><div class="mut">${esc(nm(x.env))} · ${x.date}</div></div><div style="display:flex;align-items:center;gap:8px"><b>${R(x.amt)}</b>${UI.xd===x.id?`<button class="btn sm bad" ${UI.busy?'disabled':''} onclick="delX('${x.id}')">Confirm delete</button><button class="btn sm sec" ${UI.busy?'disabled':''} onclick="UI.xd=0;txu()">Cancel</button>`:`<button class="btn sm sec" onclick="UI.xe='${x.id}';render()">Edit</button><button class="btn sm sec" onclick="UI.xd='${x.id}';txu()">Delete</button>`}</div></div>`).join('')}
+const txu=()=>{if($('#txl'))$('#txl').innerHTML=txl()};
+function fil(){const f=FS();f.q=val('fq');f.cat=val('fc');f.from=val('ff');f.to=val('ft');f.sort=val('fs');UI.xd=0;txu()}
+
+async function delX(id){
+  if(UI.busy)return;
+  const b=B();
+  if(isDemo()){b.exp=b.exp.filter(x=>x.id!==id);UI.xd=0;if(UI.xe===id)UI.xe=null;save();toast('Expense deleted');return render()}
+  UI.busy=true;txu();
+  try{
+    await window.PW.expenseService.deleteExpense({id});
+    b.exp=b.exp.filter(x=>x.id!==id);UI.xd=0;if(UI.xe===id)UI.xe=null;toast('Expense deleted');
+  }catch(e){
+    UI.xd=0;toast(errMsg(e,'Could not delete expense.'));
+  }finally{UI.busy=false;render()}
+}
+
+function log(){const b=B();if(!b)return empty();const c=calc(b),f=FS(),t=new Date().toISOString().slice(0,10),ed=UI.xe?b.exp.find(x=>x.id===UI.xe):null,d=ed?ed.date:t.startsWith(S.month)?t:S.month+'-01';
+return`${ph('Step 2 · Track','Log <em>Spending</em>','Record, edit and review what you spend. Every expense is checked against its envelope balance.')}
+<div class="g g3"><div class="card"><h2>${ed?'Edit expense':'New expense'}</h2><p class="sub">Checked against the envelope’s remaining balance before saving.</p>${c.rows.length?`<label for="xa">Amount (₹)</label><input id="xa" type="number" min="1" step="0.01" value="${ed?ed.amt/100:''}" oninput="xr()"><label for="xc">Category / envelope</label><select id="xc" onchange="xr()">${c.rows.map(r=>`<option value="${r.id}" ${ed&&ed.env===r.id?'selected':''}>${esc(r.cat)}</option>`).join('')}</select><div class="mut" id="xrem"></div><div class="ins" id="ximp" style="margin-top:8px" aria-live="polite"></div><label for="xd">Description</label><input id="xd" maxlength="80" value="${ed?esc(ed.desc):''}"><label for="xt">Date</label><input id="xt" type="date" value="${d}"><div class="err" id="xe"></div><button class="btn" id="xsv" ${UI.busy?'disabled':''} onclick="addX()">${ed?'Save changes':'Add Expense'}</button>${ed?' <button class="btn sec" onclick="UI.xe=null;render()">Cancel</button>':''}`:'<p class="mut">Create an envelope in Monthly Plan first.</p><a class="btn" href="#plan">Go to Monthly Plan</a>'}</div>
+<div class="card ess"><h2>This month</h2><p class="sub">Total monthly expenditure</p><div class="big">${R(c.spent)}</div><div class="mut">${b.exp.length} transaction${b.exp.length===1?'':'s'} · ${R(c.rem)} of ${R(b.allowance)} remaining</div>${bar(b.allowance?c.spent/b.allowance*100:0)}</div></div>
+<div class="card"><h2>All transactions</h2><p class="sub">Search, filter and sort every expense in ${MN(S.month)}.</p>
+<div class="fl"><div><label for="fq">Search</label><input id="fq" type="search" placeholder="Description, category or amount" value="${esc(f.q)}" oninput="fil()"></div><div><label for="fc">Category</label><select id="fc" onchange="fil()"><option value="all">All categories</option>${c.rows.map(r=>`<option value="${r.id}" ${f.cat===r.id?'selected':''}>${esc(r.cat)}</option>`).join('')}</select></div><div><label for="ff">From</label><input id="ff" type="date" value="${f.from}" onchange="fil()"></div><div><label for="ft">To</label><input id="ft" type="date" value="${f.to}" onchange="fil()"></div><div><label for="fs">Sort by</label><select id="fs" onchange="fil()">${[['dnew','Newest first'],['dold','Oldest first'],['ahi','Highest amount'],['alo','Lowest amount']].map(([k,n])=>`<option value="${k}" ${f.sort===k?'selected':''}>${n}</option>`).join('')}</select></div></div>
+<div id="txl">${txl()}</div></div>`}
+
+function xr(){const c=calc(B()),r=c.rows.find(r=>r.id===val('xc')),a=P(val('xa'));$('#xrem').textContent=r?`Remaining in ${r.cat}: ${R(adj(r))}`:'';let m='Type an amount to preview its impact on your Essential Shield and daily safe-to-spend.';
+if(r&&a>0){const s=sts(c);if(a>adj(r))m=`Over the ${r.cat} balance — this will be rejected.`;else if(UI.xe)m='Editing replaces the original expense; all balances update when you save.';else if(r.ess)m=`Impact: Essential Shield drops from ${R(c.ess)} to ${R(c.ess-a)}. Safe-to-spend stays ${R(s.per)}/day.`;else{const n=s.left?Math.floor((s.pool-a)/s.left/100)*100:0;m=`Impact: safe-to-spend drops from ${R(s.per)} to ${R(n)}/day. Essential Shield stays ${R(c.ess)}.`}}$('#ximp').textContent=m}
+
+async function addX(){
+  if(UI.busy)return;
+  const b=B(),r=calc(b).rows.find(r=>r.id===val('xc')),a=P(val('xa')),d=val('xt'),t=val('xd').trim();let e='';
+  if(!(a>0))e='Enter an amount greater than ₹0.';else if(!r)e='Choose an envelope.';else if(a>adj(r))e=`Rejected: only ${R(Math.max(0,adj(r)))} is available in ${r.cat}, but you tried to spend ${R(a)}.`;else if(!t)e='Add a short description.';else if(!d.startsWith(S.month))e=`Date must fall in ${MN(S.month)}.`;
+  $('#xe').textContent=e;if(e)return;
+
+  if(isDemo()){
+    if(UI.xe){Object.assign(b.exp.find(x=>x.id===UI.xe),{env:r.id,amt:a,date:d,desc:t});UI.xe=null;toast('Expense updated')}
+    else{b.exp.push({id:uid(),env:r.id,amt:a,date:d,desc:t});toast(`Added ${R(a)} to ${r.cat}`)}
+    save();return render();
+  }
+  UI.busy=true;if($('#xsv'))$('#xsv').disabled=true;
+  try{
+    if(UI.xe){
+      const up=await window.PW.expenseService.updateExpense({id:UI.xe,envelopeId:r.id,amountPaise:a,date:d,description:t});
+      const idx=b.exp.findIndex(x=>x.id===UI.xe);if(idx>=0)b.exp[idx]=up;
+      UI.xe=null;toast('Expense updated');
+    }else{
+      const cr=await window.PW.expenseService.createExpense({envelopeId:r.id,amountPaise:a,date:d,description:t});
+      b.exp.push(cr);toast(`Added ${R(a)} to ${r.cat}`);
+    }
+    render();
+  }catch(err){
+    if($('#xe'))$('#xe').textContent=errMsg(err,'Could not save expense.');
+  }finally{UI.busy=false;if($('#xsv'))$('#xsv').disabled=false}
+}
+
+const cmpH=(b,c)=>{const pm=addM(S.month,-1),pb=S.budgets[pm];if(!pb)return`<div class="card" style="margin-bottom:18px"><h2>Compare with previous month</h2><p class="sub">See how this month differs from last month.</p><p class="mut">No budget recorded for ${MN(pm)} yet.</p></div>`;
+const pc=calc(pb),cats=[...new Set([...c.rows,...pc.rows].map(r=>r.cat))],g=(k,x)=>(x.rows.find(r=>r.cat===k)||{spent:0}).spent,dl=d=>d===0?'no change':(d>0?'+':'−')+R(Math.abs(d));
+return`<div class="card" style="margin-bottom:18px"><h2>Compare with previous month</h2><p class="sub">${MN(S.month)} versus ${MN(pm)}, by category.</p>`+cats.map(k=>{const d=g(k,c)-g(k,pc);return`<div class="row"><b>${esc(k)}</b><span class="mut">${R(g(k,c))} now · ${R(g(k,pc))} before · <b style="color:${d>0?'#8a5a12':'var(--ink)'}">${dl(d)}</b></span></div>`}).join('')+`<div class="row"><b>Total</b><span class="mut">${R(c.spent)} now · ${R(pc.spent)} before · <b>${dl(c.spent-pc.spent)}</b></span></div></div>`};
+const histH=()=>`<div class="card" style="margin-bottom:18px"><h2>Monthly history</h2><p class="sub">Every month you have planned. Open one to review it.</p>`+Object.keys(S.budgets).sort().reverse().map(m=>{const x=S.budgets[m],cc=calc(x);return`<div class="row"><div><b>${MN(m)}</b> ${m===S.month?'<span class="bdg">Viewing</span>':''}<div class="mut">Allowance ${R(x.allowance)} · spent ${R(cc.spent)} · unspent ${R(cc.rem)}</div></div>${m===S.month?'':`<button class="btn sm sec" onclick="setMonth('${m}')">Open</button>`}</div>`}).join('')+'</div>';
+function prog(){const b=B();if(!b)return empty();const c=calc(b),p=Math.round(c.spent/b.allowance*100);
+return`${ph('Step 3 · Review','Budget <em>Progress</em>',`How much of each envelope you have used in ${MN(S.month)}.`)}<div class="g g4">${stat('Monthly allowance',R(b.allowance))}${stat('Total spent',R(c.spent))}${stat('Remaining',R(c.rem))}${stat('Percentage spent',p+'%')}</div>
+<div class="card" style="margin-bottom:16px"><h2>Category-wise progress</h2><p class="sub">Allocated, spent and remaining for every envelope.</p>${c.rows.length?c.rows.map(r=>`<div class="row" style="display:block"><div style="display:flex;justify-content:space-between;flex-wrap:wrap"><b>${esc(r.cat)} ${r.ess?'<span class="bdg">Essential</span>':''}</b><span class="mut">${r.pct}% used</span></div>${bar(r.pct)}<div class="mut">Allocated ${R(r.limit)} · Spent ${R(r.spent)} · Remaining ${R(r.rem)}</div></div>`).join(''):'<p class="mut">No envelopes yet.</p>'}</div>
+<div class="g g2"><div class="card"><h2>Planned vs actual</h2><p class="sub">Light bars are your limits; teal bars are what you spent.</p>${bars(c.rows)}</div><div class="card"><h2>Share of spending</h2><p class="sub">Each category’s share of total spending.</p>${donut(c.rows)}</div></div>${cmpH(b,c)}${histH()}<div class="card"><h2>Budget observations</h2><p class="sub">Rule-based, calculated from your figures.</p>${insH(c)}</div>`}
+
+function ndat(){const d=UI.d,s=P(d.allow)>0?P(d.allow):0,st=s+(d.roll?d.r:0),t=sum(d.envs,e=>P(e.lim)>0?P(e.lim):0);let e='';
+if(d.exists)e=`${MN(d.nm)} already has a plan.`;else if(!(s>0))e='Enter a next-month allowance above ₹0.';else if(d.envs.some(x=>!x.cat.trim()||!(P(x.lim)>0)))e='Every envelope needs a name and an amount above ₹0.';else if(new Set(d.envs.map(x=>x.cat.trim().toLowerCase())).size<d.envs.length)e='Envelope names must be unique.';else if(t>st)e=`Over-allocated by ${R(t-st)}.`;return{st,t,e}}
+function nsum(){const d=UI.d,n=ndat();$('#nsum').innerHTML=`<div class="row"><span>Next month allowance</span><b>${R(P(d.allow)>0?P(d.allow):0)}</b></div><div class="row"><span>+ Rollover ${d.roll?'(included once)':'(not included)'}</span><b>${R(d.roll?d.r:0)}</b></div><div class="row"><span>Proposed starting balance</span><b>${R(n.st)}</b></div><div class="row"><span>Allocated</span><b>${R(n.t)}</b></div><div class="row"><span>Unallocated</span><b>${R(n.st-n.t)}</b></div>`;$('#ner').textContent=n.e;$('#ncf').disabled=!!n.e||!!UI.busy}
+
+function syncRolloverPreview(b,nm,r){
+  if(isDemo()||!b||!b.id)return;
+  const ex=S.prev&&S.prev[nm];
+  if(ex&&(ex.status==='confirmed'||(ex.status==='preview'&&ex.amt===r&&ex.from===S.month)))return;
+  if(UI.rpSync===S.month+':'+nm+':'+r)return;
+  UI.rpSync=S.month+':'+nm+':'+r;
+  window.PW.rolloverService.savePreview({budgetId:b.id,nextMonth:nm,amountPaise:r})
+    .then(rp=>{if(S&&S.prev)S.prev[nm]={id:rp.id,from:S.month,amt:Number(rp.amount_paise),status:rp.status}})
+    .catch(()=>{});
+}
+
+function next(){const b=B();if(!b)return empty();const c=calc(b),r=Math.max(0,b.allowance-c.spent),nm=addM(S.month,1);
+if(!UI.d||UI.d.src!==S.month)UI.d={src:S.month,nm,r,roll:true,allow:(b.allowance-b.rolloverIn)/100,envs:b.envs.map(e=>({cat:e.cat,lim:e.limit/100,ess:e.ess}))};UI.d.exists=!!S.budgets[nm];const d=UI.d;
+if(!d.exists)syncRolloverPreview(b,nm,r);
+return`${ph('Step 4 · Prepare','Next <em>Month</em>',`Planning ${MN(nm)} from ${MN(S.month)}. Rollover is only a preview until you confirm.`)}<div class="g g4">${stat('Previous allowance',R(b.allowance))}${stat('Total expenses',R(c.spent))}${stat('Unspent balance',R(r))}${stat('Rollover preview',R(r),'preview only')}</div>
+<p class="mut">Rollover = max(0, ${R(b.allowance)} − ${R(c.spent)}) = ${R(r)}.</p><p class="mut">Rollover rule: only unspent allowance (never below ₹0) can be added, once, to next month’s starting balance, and only if you tick the option and confirm. Past transactions are never copied; the new month starts empty and the old month stays unchanged.</p><div class="g g2"><div class="card"><h2>Proposed envelopes</h2><p class="sub">Edit freely. Nothing is saved until you confirm.</p><label for="nal">Next month’s allowance (₹)</label><input id="nal" type="number" min="1" value="${d.allow}" oninput="UI.d.allow=this.value;nsum()"><label><input type="checkbox" ${d.roll?'checked':''} onchange="UI.d.roll=this.checked;nsum()"> Add rollover to starting balance</label><div class="tbl">${d.envs.map((e,i)=>`<div style="display:flex;gap:6px;margin-top:8px;align-items:center"><input aria-label="Category" value="${esc(e.cat)}" oninput="UI.d.envs[${i}].cat=this.value;nsum()"><input aria-label="Amount" type="number" min="1" style="width:100px" value="${e.lim}" oninput="UI.d.envs[${i}].lim=this.value;nsum()"><input type="checkbox" aria-label="Essential" title="Essential" ${e.ess?'checked':''} onchange="UI.d.envs[${i}].ess=this.checked"><button class="btn sm sec" aria-label="Remove" onclick="UI.d.envs.splice(${i},1);render()">✕</button></div>`).join('')}</div><button class="btn sec" onclick="UI.d.envs.push({cat:'',lim:'',ess:false});render()">+ Add envelope</button></div>
+<div class="card"><h2>Starting balance</h2><p class="sub">Next month’s allowance plus optional rollover, shown step by step.</p><div id="nsum"></div><div class="err" id="ner"></div><button class="btn" id="ncf" ${UI.busy?'disabled':''} onclick="confirmNext()">Confirm ${MN(nm)} plan</button></div></div>`}
+
+async function confirmNext(){
+  if(UI.busy)return;
+  const d=UI.d,n=ndat();if(n.e)return;
+  if(isDemo()){
+    const r=d.roll?d.r:0;
+    S.budgets[d.nm]={allowance:n.st,rolloverIn:r,protect:0,envs:d.envs.map(e=>({id:uid(),cat:e.cat.trim(),limit:P(e.lim),ess:e.ess})),exp:[]};
+    S.prev[d.nm]={from:S.month,amt:r,status:'confirmed'};S.month=d.nm;UI={};save();toast(`${MN(S.month)} plan confirmed`);go('plan');return render();
+  }
+  UI.busy=true;if($('#ncf'))$('#ncf').disabled=true;
+  try{
+    await window.PW.rolloverService.confirmNextMonth({
+      sourceBudgetId:B().id,
+      nextMonth:d.nm,
+      nextAllowancePaise:P(d.allow),
+      includeRollover:Boolean(d.roll),
+      envelopes:d.envs.map(e=>({cat:e.cat.trim(),limitPaise:P(e.lim),ess:e.ess}))
+    });
+    await refreshFromSupabase();
+    S.month=d.nm;Store.setMonthPref(d.nm);UI={};
+    toast(`${MN(S.month)} plan confirmed`);
+    go('plan');render();
+  }catch(e){
+    if($('#ner'))$('#ner').textContent=errMsg(e,'Could not confirm next month plan.');
+  }finally{UI.busy=false;if($('#ncf'))nsum()}
+}
+
+function reset(){if(!isDemo())return;if(!UI.rs){UI.rs=1;return render()}S=Store.resetDemo(seed);UI={};toast('Demo data restored');render()}
+const PAGES={dash,plan,log,prog,next};
+
+/* ---- Supabase Authentication & Session Management ---- */
+const NM=()=>{if(isDemo())return'Demo Student';return window.PW.authService.getDisplayName(USER)};
+const LOGO='<svg class="logo" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="12" fill="#12827B"/><circle cx="20" cy="20" r="10" fill="none" stroke="#fff" stroke-width="2.2"/><path d="M15.8 20.5l2.9 2.9 5.6-6" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const brandH=()=>`<div class="bw">${LOGO}<span>PennyWise</span></div>`;
+
+function authView(){
+  $('#nav').innerHTML='';$('#top').innerHTML='';
+  const sdkOk=window.PW.supabaseClient.isSdkLoaded()||Boolean(window.__PW_TEST_SUPABASE__);
+  const configured=window.PW.supabaseClient.isConfigured()||Boolean(window.__PW_TEST_SUPABASE__);
+  const su=UI.signup,fg=UI.forgot,rec=UI.recovery,busy=Boolean(UI.authBusy);
+  const k=fg?"onkeydown=\"if(event.key==='Enter')doForgot()\"":rec?"onkeydown=\"if(event.key==='Enter')doResetPassword()\"":"onkeydown=\"if(event.key==='Enter')doAuth()\"";
+  let formHtml='';
+  if(rec){
+    formHtml=`<h2 style="font-size:30px;margin:0 0 4px">Set a new password</h2><p class="mut" style="margin:0 0 14px">Choose a new password for your PennyWise account.</p>
+    <label for="np1">New password</label><div class="pw"><input id="np1" type="password" autocomplete="new-password" placeholder="At least 6 characters" ${k}><button type="button" onclick="const i=$('#np1');i.type=i.type==='password'?'text':'password';this.textContent=i.type==='password'?'Show':'Hide'">Show</button></div>
+    <label for="np2">Confirm password</label><input id="np2" type="password" autocomplete="new-password" placeholder="Re-enter password" ${k}>
+    <div class="err" id="aer" aria-live="polite"></div>
+    <button class="btn" id="abtn" style="width:100%;margin-top:4px" ${busy?'disabled':''} onclick="doResetPassword()">${busy?'Updating…':'Update password'}</button>`;
+  }else if(fg){
+    formHtml=`<h2 style="font-size:30px;margin:0 0 4px">Reset your password</h2><p class="mut" style="margin:0 0 14px">Enter your account email and we’ll send a reset link.</p>
+    <label for="ae">Email</label><input id="ae" type="email" autocomplete="email" placeholder="you@college.edu" ${k}>
+    <div class="err" id="aer" aria-live="polite"></div>
+    <button class="btn" id="abtn" style="width:100%;margin-top:4px" ${busy?'disabled':''} onclick="doForgot()">${busy?'Sending…':'Send reset link'}</button>
+    <div><button type="button" class="au-lnk" onclick="UI={signup:false};render()">Back to log in</button></div>`;
+  }else{
+    formHtml=`<h2 style="font-size:30px;margin:0 0 4px">${su?'Create your account':'Welcome back'}</h2><p class="mut" style="margin:0">${su?'Start planning your allowance in under a minute.':'Log in to continue to your PennyWise budget.'}</p>
+    <div class="seg"><button class="${su?'':'on'}" onclick="UI={signup:false};render()">Log in</button><button class="${su?'on':''}" onclick="UI={signup:true};render()">Sign up</button></div>
+    ${su?`<label for="an">Name</label><input id="an" autocomplete="name" placeholder="Your name" ${k}>`:''}<label for="ae">Email</label><input id="ae" type="email" autocomplete="email" placeholder="you@college.edu" ${k}><label for="ap">Password</label><div class="pw"><input id="ap" type="password" autocomplete="${su?'new-password':'current-password'}" placeholder="At least 6 characters" ${k}><button type="button" onclick="const i=$('#ap');i.type=i.type==='password'?'text':'password';this.textContent=i.type==='password'?'Show':'Hide'">Show</button></div>
+    ${su?'':'<div><button type="button" class="au-lnk" onclick="UI={forgot:true};render()">Forgot password?</button></div>'}
+    <div class="err" id="aer" aria-live="polite"></div><button class="btn" id="abtn" style="width:100%;margin-top:4px" ${busy?'disabled':''} onclick="doAuth()">${busy?'Please wait…':(su?'Create account':'Log in')}</button><div class="or">or</div><button class="btn sec" style="width:100%;margin:0" ${busy?'disabled':''} onclick="demo()">Try demo mode</button>`;
+  }
+
+  $('#main').innerHTML=`<div class="au"><section class="au-l"><div>${brandH()}<h1>Your allowance,<br><em>under control.</em></h1><p>Split your monthly allowance into envelopes, protect your essentials and always know what is safe to spend.</p></div><ul class="ft"><li><i>${ic('plan')}</i><div><b>Envelope budgets</b>Plan every rupee before the month begins.</div></li><li><i>${ic('dash')}</i><div><b>Essential Shield</b>Money for food, transport and basics stays protected.</div></li><li><i>${ic('prog')}</i><div><b>Safe to spend</b>See what you can spend each day, guilt-free.</div></li></ul></section>
+  <section class="au-r"><div class="au-c">${UI.out?'<div class="okb" role="status">You’ve been logged out. See you soon!</div>':''}${UI.info?`<div class="okb" role="status">${esc(UI.info)}</div>`:''}${!configured?'<div class="errb" role="status">Supabase backend is not configured yet. Add your public URL and anon key in <code>js/config.js</code> (or deploy with environment variables), or explore using Demo mode below.</div>':(!sdkOk?'<div class="errb" role="status">Could not load the Supabase client library (check your internet connection). Demo mode below still works offline.</div>':'')}${formHtml}<p class="mut" style="margin-top:18px;font-size:12px">Secured with Supabase Auth &amp; PostgreSQL Row Level Security. Demo mode stays strictly in this browser.</p></div></section></div>`;
+}
+
+async function doAuth(){
+  if(UI.authBusy)return;
+  const e=val('ae').trim().toLowerCase(),p=val('ap');let m='';
+  if(!/^\S+@\S+\.\S+$/.test(e))m='Enter a valid email address.';
+  else if(p.length<6)m='Password must be at least 6 characters.';
+  else if(UI.signup&&!val('an').trim())m='Enter your name.';
+  if(m){$('#aer').textContent=m;return}
+
+  UI.authBusy=true;UI.info='';if($('#abtn')){$('#abtn').disabled=true;$('#abtn').textContent='Please wait…'}$('#aer').textContent='';
+  try{
+    if(UI.signup){
+      const n=val('an').trim();
+      const res=await window.PW.authService.signUp({name:n,email:e,password:p});
+      if(res.needsEmailConfirmation){
+        UI={signup:false,info:`Account created for ${e}. Check your inbox to verify your email, then log in.`};
+        render();return;
+      }
+      if(res.user){await openSupabaseUser(res.user);toast('Account created');return}
+    }else{
+      const res=await window.PW.authService.signIn({email:e,password:p});
+      if(res.user){await openSupabaseUser(res.user);toast('Logged in');return}
+    }
+  }catch(err){
+    if($('#aer'))$('#aer').textContent=errMsg(err,'Authentication failed.');
+  }finally{
+    UI.authBusy=false;
+    if(!USER&&$('#abtn')){$('#abtn').disabled=false;$('#abtn').textContent=UI.signup?'Create account':'Log in'}
+  }
+}
+
+async function doForgot(){
+  if(UI.authBusy)return;
+  const e=val('ae').trim().toLowerCase();
+  if(!/^\S+@\S+\.\S+$/.test(e)){$('#aer').textContent='Enter a valid email address.';return}
+  UI.authBusy=true;if($('#abtn')){$('#abtn').disabled=true;$('#abtn').textContent='Sending…'}$('#aer').textContent='';
+  try{
+    await window.PW.authService.sendPasswordReset(e);
+    UI={signup:false,info:`If an account exists for ${e}, a password reset link has been sent to your inbox.`};
+    render();
+  }catch(err){
+    if($('#aer'))$('#aer').textContent=errMsg(err,'Could not send reset email.');
+  }finally{
+    UI.authBusy=false;if($('#abtn')){$('#abtn').disabled=false;$('#abtn').textContent='Send reset link'}
+  }
+}
+
+async function doResetPassword(){
+  if(UI.authBusy)return;
+  const p1=val('np1'),p2=val('np2');let m='';
+  if(p1.length<6)m='Password must be at least 6 characters.';
+  else if(p1!==p2)m='Passwords do not match.';
+  if(m){$('#aer').textContent=m;return}
+  UI.authBusy=true;if($('#abtn')){$('#abtn').disabled=true;$('#abtn').textContent='Updating…'}$('#aer').textContent='';
+  try{
+    const user=await window.PW.authService.updatePassword(p1);
+    UI={};
+    await openSupabaseUser(user||USER);
+    toast('Password updated');
+  }catch(err){
+    if($('#aer'))$('#aer').textContent=errMsg(err,'Could not update password.');
+  }finally{
+    UI.authBusy=false;if($('#abtn')){$('#abtn').disabled=false;$('#abtn').textContent='Update password'}
+  }
+}
+
+async function refreshFromSupabase(){
+  if(!USER||isDemo())return;
+  const loaded=await Store.loadUserData(USER);
+  const keepMonth=S&&S.month;
+  S=loaded;
+  if(keepMonth&&/^\d{4}-(0[1-9]|1[0-2])$/.test(keepMonth))S.month=keepMonth;
+}
+
+let _loadUserPromise=null,_loadUserId=null;
+async function openSupabaseUser(user){
+  if(_loadUserPromise&&_loadUserId===user.id)return _loadUserPromise;
+  _loadUserId=user.id;
+  _loadUserPromise=(async()=>{
+    USER=user;UI={loading:true};
+    if(!PAGES[PAGE])PAGE='dash';
+    render();
+    try{
+      S=await Store.loadUserData(user);
+      UI={};
+    }catch(err){
+      S=null;
+      UI={loadError:errMsg(err,'Failed to load your budget data from the server.')};
+    }finally{
+      _loadUserPromise=null;
+    }
+    render();
+  })();
+  return _loadUserPromise;
+}
+
+function demo(){
+  USER={id:'demo',email:'demo@pennywise.local',isDemo:true};
+  S=Store.openDemo(seed);
+  UI={};PAGE='dash';location.hash='dash';
+  render();toast('Demo mode: sample data');
+}
+
+async function logout(){
+  const wasDemo=isDemo();
+  try{if(!wasDemo)await window.PW.authService.signOut()}catch(_){}
+  Store.clear();USER=null;S=null;_loadUserId=null;_loadUserPromise=null;UI={out:true};render();
+}
+
+function render(){
+  if(UI.booting){
+    document.body.classList.add('auth');
+    $('#nav').innerHTML='';$('#top').innerHTML='';
+    $('#main').innerHTML='<div class="ld-box"><span class="spin" aria-hidden="true"></span><span>Checking your session…</span></div>';
+    return;
+  }
+  const showAuth=Boolean(!USER||UI.recovery);
+  document.body.classList.toggle('auth',showAuth);
+  if(showAuth)return authView();
+  if(!PAGES[PAGE])PAGE='dash';
+
+  const curMonth=S?S.month:new Date().toISOString().slice(0,7);
+  const footHtml=isDemo()
+    ?`Demo mode · sample data stays in this browser<br><button class="btn sm sec" style="margin-top:8px" onclick="reset()">${UI.rs?'Click again to confirm reset':'Reset demo data'}</button>`
+    :`Signed in as <b>${esc(USER.email||'')}</b><br>Synced securely with Supabase`;
+
+  $('#nav').innerHTML=`<div class="brand">${brandH()}</div><div class="tag">Your Allowance. Your Control. Your Future.</div>`+PG.map(([k,n])=>`<a href="#${k}" class="${k===PAGE?'on':''}" ${k===PAGE?'aria-current="page"':''}>${ic(k)}${n}</a>`).join('')+`<div class="foot">${footHtml}</div>`;
+  $('#top').innerHTML=`<div class="mbrand">${brandH()}</div><div><label for="mo" style="margin:0">Month</label><div class="mn"><button class="btn sm sec" aria-label="Previous month" ${!S?'disabled':''} onclick="setMonth(addM(S.month,-1))">‹</button><input id="mo" type="month" value="${curMonth}" ${!S?'disabled':''} onchange="setMonth(this.value)" style="width:auto"><button class="btn sm sec" aria-label="Next month" ${!S?'disabled':''} onclick="setMonth(addM(S.month,1))">›</button></div></div><div class="chip"><span class="av">${esc((NM()[0]||'S').toUpperCase())}</span>${esc(NM())}<button class="btn sm sec" onclick="logout()">Log out</button></div>`;
+
+  if(UI.loading){
+    $('#main').innerHTML='<div class="card ld-box"><span class="spin" aria-hidden="true"></span><span>Loading your budgets…</span></div>';
+    return;
+  }
+  if(UI.loadError||!S){
+    $('#main').innerHTML=`<div class="card"><h2>Unable to load your data</h2><div class="errb" style="margin-top:14px">${esc(UI.loadError||'Could not connect to Supabase.')}</div><button class="btn" onclick="openSupabaseUser(USER)">Retry</button></div>`;
+    return;
+  }
+
+  $('#main').innerHTML=PAGES[PAGE]();
+  if(PAGE==='plan'&&B()){vEnv();vAllow();vProt()}
+  if(PAGE==='log'&&B()&&$('#xc'))xr();
+  if(PAGE==='next'&&B())nsum();
+  window.scrollTo(0,0);
+}
+
+async function initApp(){
+  addEventListener('hashchange',()=>{
+    PAGE=location.hash.slice(1);
+    if(USER&&!UI.loading&&!UI.recovery){UI={};render()}
+  });
+
+  try{
+    const client=window.PW.supabaseClient.getClient();
+    if(client){
+      render();
+      window.PW.authService.onAuthStateChange(async(event,session)=>{
+        if(event==='PASSWORD_RECOVERY'&&session&&session.user){
+          USER=session.user;UI={recovery:true};render();return;
+        }
+        if(event==='SIGNED_OUT'){
+          if(!isDemo()){
+            const hadUser=Boolean(USER);
+            Store.clear();USER=null;S=null;_loadUserId=null;_loadUserPromise=null;
+            UI=hadUser?{info:'Session ended. Please log in again.'}:{};
+            render();
+          }
+          return;
+        }
+        if((event==='SIGNED_IN'||event==='TOKEN_REFRESHED')&&session&&session.user){
+          if(!USER||USER.id!==session.user.id){
+            await openSupabaseUser(session.user);
+          }else{
+            USER=session.user;
+          }
+        }
+      });
+
+      const session=await Promise.race([
+        window.PW.authService.getSession(),
+        new Promise(resolve=>setTimeout(()=>resolve(null),4000))
+      ]);
+      UI.booting=false;
+      if(session&&session.user){
+        if(location.hash&&location.hash.includes('type=recovery')){
+          USER=session.user;UI={recovery:true};render();
+        }else{
+          await openSupabaseUser(session.user);
+        }
+        return;
+      }
+    }
+  }catch(err){
+    UI={booting:false,info:errMsg(err,'Session could not be restored. Please log in.')};
+  }
+  UI.booting=false;
+  render();
+}
+
+window.__PW_READY=initApp();
+</script></body></html>
